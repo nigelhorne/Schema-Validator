@@ -4,153 +4,153 @@
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759300.27326,
+         "finish" : 1796402848.7186,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "-e",
-         "start" : 1795759295.82008,
+         "start" : 1796402844.87229,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759295.91298,
+         "finish" : 1796402844.95665,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "-e",
-         "start" : 1795759295.9129,
+         "start" : 1796402844.95659,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759296.2905,
+         "finish" : 1796402845.30313,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/30-basics.t",
-         "start" : 1795759296.28467,
+         "start" : 1796402845.29804,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759296.55509,
+         "finish" : 1796402845.54099,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/all-fuzz.t",
-         "start" : 1795759296.55486,
+         "start" : 1796402845.54083,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759297.01742,
+         "finish" : 1796402845.94217,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/edge_cases.t",
-         "start" : 1795759296.94545,
+         "start" : 1796402845.88404,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759297.28189,
+         "finish" : 1796402846.17388,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/eof.t",
-         "start" : 1795759297.28169,
+         "start" : 1796402846.17373,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759297.42902,
+         "finish" : 1796402846.30583,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/eol.t",
-         "start" : 1795759297.42882,
+         "start" : 1796402846.30569,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759297.84812,
+         "finish" : 1796402846.6716,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/extended_tests.t",
-         "start" : 1795759297.80713,
+         "start" : 1796402846.63748,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759298.3886,
+         "finish" : 1796402847.13433,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/function.t",
-         "start" : 1795759298.34021,
+         "start" : 1796402847.09301,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759298.92174,
+         "finish" : 1796402847.58492,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/integration.t",
-         "start" : 1795759298.69556,
+         "start" : 1796402847.39439,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759299.45105,
+         "finish" : 1796402848.03356,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/mutant_killers.t",
-         "start" : 1795759299.41304,
+         "start" : 1796402848.00267,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759299.71141,
+         "finish" : 1796402848.25129,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/pod.t",
-         "start" : 1795759299.7112,
+         "start" : 1796402848.25114,
          "version" : "0.03"
       },
       {
          "OS" : "linux",
          "abstract" : "Tools for validating and loading Schema.org vocabulary definitions",
          "dir" : "/home/runner/work/Schema-Validator/Schema-Validator",
-         "finish" : 1795759300.14024,
+         "finish" : 1796402848.608,
          "name" : "Schema-Validator",
          "perl" : "5.40.5",
          "run" : "t/unit.t",
-         "start" : 1795759300.09477,
+         "start" : 1796402848.57168,
          "version" : "0.03"
       }
    ],
    "summary" : {
       "Total" : {
          "branch" : {
-            "covered" : 48,
+            "covered" : 50,
             "error" : 0,
             "percentage" : 100,
-            "total" : 48,
+            "total" : 50,
             "uncoverable" : 0
          },
          "condition" : {
@@ -161,9 +161,9 @@
             "uncoverable" : 0
          },
          "statement" : {
-            "covered" : 137,
+            "covered" : 141,
             "percentage" : 100,
-            "total" : 137
+            "total" : 141
          },
          "subroutine" : {
             "covered" : 21,
@@ -171,19 +171,19 @@
             "total" : 21
          },
          "total" : {
-            "covered" : 230,
+            "covered" : 236,
             "error" : 6,
-            "percentage" : 97.4576271186441,
-            "total" : 236,
+            "percentage" : 97.5206611570248,
+            "total" : 242,
             "uncoverable" : 0
          }
       },
       "lib/Schema/Validator.pm" : {
          "branch" : {
-            "covered" : 48,
+            "covered" : 50,
             "error" : 0,
             "percentage" : 100,
-            "total" : 48,
+            "total" : 50,
             "uncoverable" : 0
          },
          "condition" : {
@@ -194,9 +194,9 @@
             "uncoverable" : 0
          },
          "statement" : {
-            "covered" : 137,
+            "covered" : 141,
             "percentage" : 100,
-            "total" : 137
+            "total" : 141
          },
          "subroutine" : {
             "covered" : 21,
@@ -204,10 +204,10 @@
             "total" : 21
          },
          "total" : {
-            "covered" : 230,
+            "covered" : 236,
             "error" : 6,
-            "percentage" : 97.4576271186441,
-            "total" : 236,
+            "percentage" : 97.5206611570248,
+            "total" : 242,
             "uncoverable" : 0
          }
       }

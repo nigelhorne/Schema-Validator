@@ -296,7 +296,7 @@ a.intra-dot:hover { color: #7700bb; }
 TER1 (Statement): 100.00%<br>
 TER2 (Branch): 100.00%<br>
 TER3 (LCSAJ): 100.0% (9/9)<br>
-Approximate LCSAJ segments: 49<br>
+Approximate LCSAJ segments: 51<br>
 </div>
 
     <div class="legend">
@@ -753,387 +753,395 @@ Approximate LCSAJ segments: 49<br>
 </span><span class="">  412: 	}
 </span><span class="">  413: 
 </span><span class="">  414: 	# If no usable content yet, try to download the vocabulary.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">415 → 415 → 436</span></span>  415: 	unless (defined $content) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  416: 		$content = _fetch_url($vocab_url, $ua_timeout);
-</span><span class="">  417: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  418: 		if (defined $content) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  419: 			# Persist the download to the cache (best-effort; warn, do not die).
-</span><span class="">  420: 			eval { _spit_file($cache_file, $content) };
-</span><span class="">  421: 			carp &quot;Could not write cache &#39;$cache_file&#39;: $@&quot; if $@;
-</span><span class="">  422: 		} else {
-</span><span class="">  423: 			# Network failed; fall back to a stale cache if one exists.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  424: 			if (-e $cache_file) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  425: 				eval { $content = _slurp_file($cache_file) };
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  426: 				if ($@) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  427: 					carp &quot;Could not read stale cache &#39;$cache_file&#39;: $@&quot;;
-</span><span class="">  428: 				} else {
-</span><span class="">  429: 					carp &quot;Network unavailable; using stale cache &#39;$cache_file&#39;&quot;;
-</span><span class="">  430: 				}
-</span><span class="">  431: 			}
-</span><span class="">  432: 		}
-</span><span class="">  433: 	}
-</span><span class="">  434: 
-</span><span class="">  435: 	# All content-acquisition strategies failed; return empty result.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">436 → 436 → 442</span></span>  436: 	unless (defined $content) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  437: 		carp &#39;load_dynamic_vocabulary: no vocabulary content available&#39;;
-</span><span class="">  438: 		return {};
-</span><span class="">  439: 	}
-</span><span class="">  440: 
-</span><span class="">  441: 	# Parse the JSON; treat errors as non-fatal warnings.
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">442 → 443 → 451</span></span>  442: 	my $data = eval { decode_json($content) };
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  443: 	if ($@) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  444: 		carp &quot;Failed to parse vocabulary JSON: $@&quot;;
-</span><span class="">  445: 		return {};
-</span><span class="">  446: 	}
-</span><span class="">  447: 
-</span><span class="">  448: 	# Guard against decode_json returning a non-object (e.g. a JSON array,
-</span><span class="">  449: 	# a bare number, or any other non-hash type).  Calling exists on a
-</span><span class="">  450: 	# non-hashref dies; catching it here keeps the &quot;never throws&quot; contract.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">451 → 451 → 457</span></span>  451: 	unless (ref($data) eq &#39;HASH&#39;) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  452: 		carp &quot;Vocabulary JSON is not a JSON object&quot;;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">415 → 415 → 444</span></span>  415: 	unless (defined $content) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  416: 		# A transport-level failure can escape LWP as an exception (a bad
+</span><span class="">  417: 		# URL, a connection reset, a TLS error).  The POD promises this
+</span><span class="">  418: 		# function never throws, so treat that as a failed download and
+</span><span class="">  419: 		# fall through to the stale cache or the empty result.
+</span><span class="">  420: 		$content = eval { _fetch_url($vocab_url, $ua_timeout) };
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  421: 		if ($@) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  422: 			carp &quot;load_dynamic_vocabulary: fetch failed: $@&quot;;
+</span><span class="">  423: 			$content = undef;
+</span><span class="">  424: 		}
+</span><span class="">  425: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  426: 		if (defined $content) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  427: 			# Persist the download to the cache (best-effort; warn, do not die).
+</span><span class="">  428: 			eval { _spit_file($cache_file, $content) };
+</span><span class="">  429: 			carp &quot;Could not write cache &#39;$cache_file&#39;: $@&quot; if $@;
+</span><span class="">  430: 		} else {
+</span><span class="">  431: 			# Network failed; fall back to a stale cache if one exists.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  432: 			if (-e $cache_file) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  433: 				eval { $content = _slurp_file($cache_file) };
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  434: 				if ($@) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  435: 					carp &quot;Could not read stale cache &#39;$cache_file&#39;: $@&quot;;
+</span><span class="">  436: 				} else {
+</span><span class="">  437: 					carp &quot;Network unavailable; using stale cache &#39;$cache_file&#39;&quot;;
+</span><span class="">  438: 				}
+</span><span class="">  439: 			}
+</span><span class="">  440: 		}
+</span><span class="">  441: 	}
+</span><span class="">  442: 
+</span><span class="">  443: 	# All content-acquisition strategies failed; return empty result.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">444 → 444 → 450</span></span>  444: 	unless (defined $content) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  445: 		carp &#39;load_dynamic_vocabulary: no vocabulary content available&#39;;
+</span><span class="">  446: 		return {};
+</span><span class="">  447: 	}
+</span><span class="">  448: 
+</span><span class="">  449: 	# Parse the JSON; treat errors as non-fatal warnings.
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">450 → 451 → 459</span></span>  450: 	my $data = eval { decode_json($content) };
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  451: 	if ($@) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  452: 		carp &quot;Failed to parse vocabulary JSON: $@&quot;;
 </span><span class="">  453: 		return {};
 </span><span class="">  454: 	}
 </span><span class="">  455: 
-</span><span class="">  456: 	# Confirm the expected JSON-LD graph structure is present.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">457 → 457 → 463</span></span>  457: 	unless (exists $data-&gt;{$AT_GRAPH} &amp;&amp; ref($data-&gt;{$AT_GRAPH}) eq &#39;ARRAY&#39;) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  458: 		carp &quot;Vocabulary JSON is missing the &#39;\@graph&#39; array&quot;;
-</span><span class="">  459: 		return {};
-</span><span class="">  460: 	}
-</span><span class="">  461: 
-</span><span class="">  462: 	# Delegate parsing to the internal graph processor.
-</span><span class="">  463: 	my ($classes, $props) = _parse_graph($data-&gt;{$AT_GRAPH});
-</span><span class="">  464: 
-</span><span class="">  465: 	# Populate package globals as documented side-effects.
-</span><span class="">  466: 	%dynamic_schema     = %{$classes};
-</span><span class="">  467: 	%dynamic_properties = %{$props};
-</span><span class="">  468: 
-</span><span class="">  469: 	# Report the result count via carp (informational, not an error).
-</span><span class="">  470: 	carp sprintf(
-</span><span class="">  471: 		&#39;Dynamic vocabulary loaded: %d classes, %d properties&#39;,
-</span><span class="">  472: 		scalar(keys %dynamic_schema),
-</span><span class="">  473: 		scalar(keys %dynamic_properties),
-</span><span class="">  474: 	);
-</span><span class="">  475: 
-</span><span class="">  476: 	# Return the class hashref; callers needing properties use the global.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  477: 	return $classes;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  478: }
-</span><span class="">  479: 
-</span><span class="">  480: # ===========================================================================
-</span><span class="">  481: # INTERNAL HELPERS
-</span><span class="">  482: # All routines below begin with _ and are not part of the public API.
-</span><span class="">  483: # ===========================================================================
-</span><span class="">  484: 
-</span><span class="">  485: # ---------------------------------------------------------------------------
-</span><span class="">  486: # _slurp_file($path)
-</span><span class="">  487: #
-</span><span class="">  488: # Purpose:  Read the complete contents of a file into a scalar.
-</span><span class="">  489: # Entry:    $path is a path to an existing, readable file.
-</span><span class="">  490: # Returns:  The file contents as a scalar string.
-</span><span class="">  491: # Side fx:  None beyond reading the file.
-</span><span class="">  492: # Notes:    autodie causes open/close to throw on failure; callers should
-</span><span class="">  493: #           wrap in eval { } and handle $@ if a non-fatal path is needed.
-</span><span class="">  494: # ---------------------------------------------------------------------------
-</span><span class="">  495: sub _slurp_file {
-</span><span class="">  496: 	my ($path) = @_;
-</span><span class="">  497: 
-</span><span class="">  498: 	# Open the file; autodie will throw if this fails.
-</span><span class="">  499: 	open my $fh, &#39;&lt;&#39;, $path;
-</span><span class="">  500: 
-</span><span class="">  501: 	# Temporarily undefine $/ to read the whole file in one operation.
-</span><span class="">  502: 	local $/;
-</span><span class="">  503: 	my $content = &lt;$fh&gt;;
-</span><span class="">  504: 
-</span><span class="">  505: 	close $fh;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  506: 	return $content;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  507: }
+</span><span class="">  456: 	# Guard against decode_json returning a non-object (e.g. a JSON array,
+</span><span class="">  457: 	# a bare number, or any other non-hash type).  Calling exists on a
+</span><span class="">  458: 	# non-hashref dies; catching it here keeps the &quot;never throws&quot; contract.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">459 → 459 → 465</span></span>  459: 	unless (ref($data) eq &#39;HASH&#39;) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  460: 		carp &quot;Vocabulary JSON is not a JSON object&quot;;
+</span><span class="">  461: 		return {};
+</span><span class="">  462: 	}
+</span><span class="">  463: 
+</span><span class="">  464: 	# Confirm the expected JSON-LD graph structure is present.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">465 → 465 → 471</span></span>  465: 	unless (exists $data-&gt;{$AT_GRAPH} &amp;&amp; ref($data-&gt;{$AT_GRAPH}) eq &#39;ARRAY&#39;) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  466: 		carp &quot;Vocabulary JSON is missing the &#39;\@graph&#39; array&quot;;
+</span><span class="">  467: 		return {};
+</span><span class="">  468: 	}
+</span><span class="">  469: 
+</span><span class="">  470: 	# Delegate parsing to the internal graph processor.
+</span><span class="">  471: 	my ($classes, $props) = _parse_graph($data-&gt;{$AT_GRAPH});
+</span><span class="">  472: 
+</span><span class="">  473: 	# Populate package globals as documented side-effects.
+</span><span class="">  474: 	%dynamic_schema     = %{$classes};
+</span><span class="">  475: 	%dynamic_properties = %{$props};
+</span><span class="">  476: 
+</span><span class="">  477: 	# Report the result count via carp (informational, not an error).
+</span><span class="">  478: 	carp sprintf(
+</span><span class="">  479: 		&#39;Dynamic vocabulary loaded: %d classes, %d properties&#39;,
+</span><span class="">  480: 		scalar(keys %dynamic_schema),
+</span><span class="">  481: 		scalar(keys %dynamic_properties),
+</span><span class="">  482: 	);
+</span><span class="">  483: 
+</span><span class="">  484: 	# Return the class hashref; callers needing properties use the global.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  485: 	return $classes;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  486: }
+</span><span class="">  487: 
+</span><span class="">  488: # ===========================================================================
+</span><span class="">  489: # INTERNAL HELPERS
+</span><span class="">  490: # All routines below begin with _ and are not part of the public API.
+</span><span class="">  491: # ===========================================================================
+</span><span class="">  492: 
+</span><span class="">  493: # ---------------------------------------------------------------------------
+</span><span class="">  494: # _slurp_file($path)
+</span><span class="">  495: #
+</span><span class="">  496: # Purpose:  Read the complete contents of a file into a scalar.
+</span><span class="">  497: # Entry:    $path is a path to an existing, readable file.
+</span><span class="">  498: # Returns:  The file contents as a scalar string.
+</span><span class="">  499: # Side fx:  None beyond reading the file.
+</span><span class="">  500: # Notes:    autodie causes open/close to throw on failure; callers should
+</span><span class="">  501: #           wrap in eval { } and handle $@ if a non-fatal path is needed.
+</span><span class="">  502: # ---------------------------------------------------------------------------
+</span><span class="">  503: sub _slurp_file {
+</span><span class="">  504: 	my ($path) = @_;
+</span><span class="">  505: 
+</span><span class="">  506: 	# Open the file; autodie will throw if this fails.
+</span><span class="">  507: 	open my $fh, &#39;&lt;&#39;, $path;
 </span><span class="">  508: 
-</span><span class="">  509: # ---------------------------------------------------------------------------
-</span><span class="">  510: # _spit_file($path, $content)
-</span><span class="">  511: #
-</span><span class="">  512: # Purpose:  Write a scalar string to a file, creating or truncating it.
-</span><span class="">  513: # Entry:    $path is a writable path; $content is a defined scalar.
-</span><span class="">  514: # Returns:  1 on success.
-</span><span class="">  515: # Side fx:  Creates or overwrites $path.
-</span><span class="">  516: # Notes:    autodie causes open/close to throw on failure; wrap in eval
-</span><span class="">  517: #           when the write is non-critical (e.g. cache population).
-</span><span class="">  518: # ---------------------------------------------------------------------------
-</span><span class="">  519: sub _spit_file {
-</span><span class="">  520: 	my ($path, $content) = @_;
-</span><span class="">  521: 
-</span><span class="">  522: 	# Open for writing; autodie throws on permission or path errors.
-</span><span class="">  523: 	open my $fh, &#39;&gt;&#39;, $path;
-</span><span class="">  524: 	print $fh $content;
-</span><span class="">  525: 	close $fh;
-</span><span class="">  526: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  527: 	return 1;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  528: }
+</span><span class="">  509: 	# Temporarily undefine $/ to read the whole file in one operation.
+</span><span class="">  510: 	local $/;
+</span><span class="">  511: 	my $content = &lt;$fh&gt;;
+</span><span class="">  512: 
+</span><span class="">  513: 	close $fh;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  514: 	return $content;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  515: }
+</span><span class="">  516: 
+</span><span class="">  517: # ---------------------------------------------------------------------------
+</span><span class="">  518: # _spit_file($path, $content)
+</span><span class="">  519: #
+</span><span class="">  520: # Purpose:  Write a scalar string to a file, creating or truncating it.
+</span><span class="">  521: # Entry:    $path is a writable path; $content is a defined scalar.
+</span><span class="">  522: # Returns:  1 on success.
+</span><span class="">  523: # Side fx:  Creates or overwrites $path.
+</span><span class="">  524: # Notes:    autodie causes open/close to throw on failure; wrap in eval
+</span><span class="">  525: #           when the write is non-critical (e.g. cache population).
+</span><span class="">  526: # ---------------------------------------------------------------------------
+</span><span class="">  527: sub _spit_file {
+</span><span class="">  528: 	my ($path, $content) = @_;
 </span><span class="">  529: 
-</span><span class="">  530: # ---------------------------------------------------------------------------
-</span><span class="">  531: # _fetch_url($url, $timeout)
-</span><span class="">  532: #
-</span><span class="">  533: # Purpose:  Perform an HTTP GET and return the decoded response body.
-</span><span class="">  534: # Entry:    $url is a valid absolute HTTP/HTTPS URL; $timeout is a positive
-</span><span class="">  535: #           integer (seconds).
-</span><span class="">  536: # Returns:  Decoded response content on success; undef on HTTP error.
-</span><span class="">  537: # Side fx:  Network I/O; emits carp on non-success HTTP status.
-</span><span class="">  538: # Notes:    Transport-level errors (DNS failure, TLS error) may propagate as
-</span><span class="">  539: #           exceptions from LWP::UserAgent; callers should wrap in eval if
-</span><span class="">  540: #           they need a guaranteed non-throwing call.
-</span><span class="">  541: # ---------------------------------------------------------------------------
-</span><span class="">  542: sub _fetch_url {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">543 → 550 → 555</span></span>  543: 	my ($url, $timeout) = @_;
-</span><span class="">  544: 
-</span><span class="">  545: 	# Build a minimal UA; timeout prevents indefinite hangs.
-</span><span class="">  546: 	my $ua  = LWP::UserAgent-&gt;new(timeout =&gt; $timeout);
-</span><span class="">  547: 	my $res = $ua-&gt;get($url);
-</span><span class="">  548: 
-</span><span class="">  549: 	# Treat any non-2xx status as a soft failure so callers can try fallbacks.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  550: 	unless ($res-&gt;is_success) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  551: 		carp &quot;Failed to fetch &#39;$url&#39;: &quot;, $res-&gt;status_line;
-</span><span class="">  552: 		return;
-</span><span class="">  553: 	}
-</span><span class="">  554: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  555: 	return $res-&gt;decoded_content;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  556: }
-</span><span class="">  557: 
-</span><span class="">  558: # ---------------------------------------------------------------------------
-</span><span class="">  559: # _extract_label($item)
-</span><span class="">  560: #
-</span><span class="">  561: # Purpose:  Extract the rdfs:label string from a JSON-LD graph item hashref.
-</span><span class="">  562: # Entry:    $item is a hashref that may contain &#39;rdfs:label&#39; or the full
-</span><span class="">  563: #           URI equivalent key.
-</span><span class="">  564: # Returns:  The label as a plain string, or undef if no label is found.
-</span><span class="">  565: # Side fx:  None.
-</span><span class="">  566: # Notes:    Schema.org JSON-LD may represent the label as a scalar string or
-</span><span class="">  567: #           as an array (for multi-language entries); this function always
-</span><span class="">  568: #           returns the first (or only) value.
-</span><span class="">  569: # ---------------------------------------------------------------------------
-</span><span class="">  570: sub _extract_label {
-</span><span class="">  571: 	my ($item) = @_;
-</span><span class="">  572: 
-</span><span class="">  573: 	# Try the compact key first; fall back to the full RDF URI form.
-</span><span class="">  574: 	my $label = $item-&gt;{$RDFS_LABEL} // $item-&gt;{$RDFS_LABEL_FULL};
-</span><span class="">  575: 	return unless defined $label;
-</span><span class="">  576: 
-</span><span class="">  577: 	# If the label is multi-valued, take the first entry.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  578: 	return ref($label) eq &#39;ARRAY&#39; ? $label-&gt;[0] : $label;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  579: }
+</span><span class="">  530: 	# Open for writing; autodie throws on permission or path errors.
+</span><span class="">  531: 	open my $fh, &#39;&gt;&#39;, $path;
+</span><span class="">  532: 	print $fh $content;
+</span><span class="">  533: 	close $fh;
+</span><span class="">  534: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  535: 	return 1;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  536: }
+</span><span class="">  537: 
+</span><span class="">  538: # ---------------------------------------------------------------------------
+</span><span class="">  539: # _fetch_url($url, $timeout)
+</span><span class="">  540: #
+</span><span class="">  541: # Purpose:  Perform an HTTP GET and return the decoded response body.
+</span><span class="">  542: # Entry:    $url is a valid absolute HTTP/HTTPS URL; $timeout is a positive
+</span><span class="">  543: #           integer (seconds).
+</span><span class="">  544: # Returns:  Decoded response content on success; undef on HTTP error.
+</span><span class="">  545: # Side fx:  Network I/O; emits carp on non-success HTTP status.
+</span><span class="">  546: # Notes:    Transport-level errors (DNS failure, TLS error) may propagate as
+</span><span class="">  547: #           exceptions from LWP::UserAgent; callers should wrap in eval if
+</span><span class="">  548: #           they need a guaranteed non-throwing call.
+</span><span class="">  549: # ---------------------------------------------------------------------------
+</span><span class="">  550: sub _fetch_url {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">551 → 558 → 563</span></span>  551: 	my ($url, $timeout) = @_;
+</span><span class="">  552: 
+</span><span class="">  553: 	# Build a minimal UA; timeout prevents indefinite hangs.
+</span><span class="">  554: 	my $ua  = LWP::UserAgent-&gt;new(timeout =&gt; $timeout);
+</span><span class="">  555: 	my $res = $ua-&gt;get($url);
+</span><span class="">  556: 
+</span><span class="">  557: 	# Treat any non-2xx status as a soft failure so callers can try fallbacks.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  558: 	unless ($res-&gt;is_success) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  559: 		carp &quot;Failed to fetch &#39;$url&#39;: &quot;, $res-&gt;status_line;
+</span><span class="">  560: 		return;
+</span><span class="">  561: 	}
+</span><span class="">  562: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  563: 	return $res-&gt;decoded_content;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  564: }
+</span><span class="">  565: 
+</span><span class="">  566: # ---------------------------------------------------------------------------
+</span><span class="">  567: # _extract_label($item)
+</span><span class="">  568: #
+</span><span class="">  569: # Purpose:  Extract the rdfs:label string from a JSON-LD graph item hashref.
+</span><span class="">  570: # Entry:    $item is a hashref that may contain &#39;rdfs:label&#39; or the full
+</span><span class="">  571: #           URI equivalent key.
+</span><span class="">  572: # Returns:  The label as a plain string, or undef if no label is found.
+</span><span class="">  573: # Side fx:  None.
+</span><span class="">  574: # Notes:    Schema.org JSON-LD may represent the label as a scalar string or
+</span><span class="">  575: #           as an array (for multi-language entries); this function always
+</span><span class="">  576: #           returns the first (or only) value.
+</span><span class="">  577: # ---------------------------------------------------------------------------
+</span><span class="">  578: sub _extract_label {
+</span><span class="">  579: 	my ($item) = @_;
 </span><span class="">  580: 
-</span><span class="">  581: # ---------------------------------------------------------------------------
-</span><span class="">  582: # _parse_graph(\@graph)
-</span><span class="">  583: #
-</span><span class="">  584: # Purpose:  Iterate over a JSON-LD @graph array and partition items into
-</span><span class="">  585: #           Schema.org class definitions and property definitions.
-</span><span class="">  586: # Entry:    $graph_ref is an arrayref of item hashrefs as decoded from the
-</span><span class="">  587: #           Schema.org JSON-LD vocabulary.
-</span><span class="">  588: # Returns:  Two hashrefs: (\%classes, \%properties), each keyed by label.
-</span><span class="">  589: #           Items are also indexed by the short name extracted from their
-</span><span class="">  590: #           @id URI so that both &#39;MusicEvent&#39; and its label resolve correctly.
-</span><span class="">  591: # Side fx:  None.
-</span><span class="">  592: # Notes:    Items with no recognisable label or @type are silently skipped.
-</span><span class="">  593: #           The @id short-name index uses //= so the label always wins if
-</span><span class="">  594: #           it differs.
-</span><span class="">  595: # ---------------------------------------------------------------------------
-</span><span class="">  596: sub _parse_graph {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">597 → 602 → 637</span></span>  597: 	my ($graph_ref) = @_;
-</span><span class="">  598: 
-</span><span class="">  599: 	my (%classes, %props);
-</span><span class="">  600: 
-</span><span class="">  601: 	# Iterate every item in the JSON-LD graph array.
-</span><span class="">  602: 	for my $item (@{$graph_ref}) {
-</span><span class="">  603: 
-</span><span class="">  604: 		# Skip items that do not declare an RDF type.
-</span><span class="">  605: 		next unless exists $item-&gt;{&#39;@type&#39;};
-</span><span class="">  606: 		my $item_type = $item-&gt;{&#39;@type&#39;};
-</span><span class="">  607: 
-</span><span class="">  608: 		# Normalise @type: the spec allows either a scalar or an array.
-</span><span class="">  609: 		my @types = ref($item_type) eq &#39;ARRAY&#39; ? @{$item_type} : ($item_type);
-</span><span class="">  610: 
-</span><span class="">  611: 		# Extract the human-readable label; skip items with none.
-</span><span class="">  612: 		my $label = _extract_label($item) or next;
-</span><span class="">  613: 
-</span><span class="">  614: 		# Index rdfs:Class items under their label and their @id short name.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  615: 		if (grep { $_ eq $RDF_CLASS } @types) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  616: 			$classes{$label} = $item;
-</span><span class="">  617: 
-</span><span class="">  618: 			# Secondary index by short URI fragment (e.g. &#39;MusicGroup&#39;).
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  619: 			if (my $id = $item-&gt;{&#39;@id&#39;}) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  620: 				(my $short = $id) =~ s{.*/}{};
-</span><span class="">  621: 				$classes{$short} //= $item;
-</span><span class="">  622: 			}
-</span><span class="">  623: 		}
-</span><span class="">  624: 
-</span><span class="">  625: 		# Index rdf:Property items under their label and @id short name.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  626: 		if (grep { $_ eq $RDF_PROPERTY } @types) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  627: 			$props{$label} = $item;
-</span><span class="">  628: 
-</span><span class="">  629: 			# Secondary index by short URI fragment (e.g. &#39;startDate&#39;).
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  630: 			if (my $id = $item-&gt;{&#39;@id&#39;}) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  631: 				(my $short = $id) =~ s{.*/}{};
-</span><span class="">  632: 				$props{$short} //= $item;
-</span><span class="">  633: 			}
-</span><span class="">  634: 		}
-</span><span class="">  635: 	}
+</span><span class="">  581: 	# Try the compact key first; fall back to the full RDF URI form.
+</span><span class="">  582: 	my $label = $item-&gt;{$RDFS_LABEL} // $item-&gt;{$RDFS_LABEL_FULL};
+</span><span class="">  583: 	return unless defined $label;
+</span><span class="">  584: 
+</span><span class="">  585: 	# If the label is multi-valued, take the first entry.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  586: 	return ref($label) eq &#39;ARRAY&#39; ? $label-&gt;[0] : $label;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  587: }
+</span><span class="">  588: 
+</span><span class="">  589: # ---------------------------------------------------------------------------
+</span><span class="">  590: # _parse_graph(\@graph)
+</span><span class="">  591: #
+</span><span class="">  592: # Purpose:  Iterate over a JSON-LD @graph array and partition items into
+</span><span class="">  593: #           Schema.org class definitions and property definitions.
+</span><span class="">  594: # Entry:    $graph_ref is an arrayref of item hashrefs as decoded from the
+</span><span class="">  595: #           Schema.org JSON-LD vocabulary.
+</span><span class="">  596: # Returns:  Two hashrefs: (\%classes, \%properties), each keyed by label.
+</span><span class="">  597: #           Items are also indexed by the short name extracted from their
+</span><span class="">  598: #           @id URI so that both &#39;MusicEvent&#39; and its label resolve correctly.
+</span><span class="">  599: # Side fx:  None.
+</span><span class="">  600: # Notes:    Items with no recognisable label or @type are silently skipped.
+</span><span class="">  601: #           The @id short-name index uses //= so the label always wins if
+</span><span class="">  602: #           it differs.
+</span><span class="">  603: # ---------------------------------------------------------------------------
+</span><span class="">  604: sub _parse_graph {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">605 → 610 → 645</span></span>  605: 	my ($graph_ref) = @_;
+</span><span class="">  606: 
+</span><span class="">  607: 	my (%classes, %props);
+</span><span class="">  608: 
+</span><span class="">  609: 	# Iterate every item in the JSON-LD graph array.
+</span><span class="">  610: 	for my $item (@{$graph_ref}) {
+</span><span class="">  611: 
+</span><span class="">  612: 		# Skip items that do not declare an RDF type.
+</span><span class="">  613: 		next unless exists $item-&gt;{&#39;@type&#39;};
+</span><span class="">  614: 		my $item_type = $item-&gt;{&#39;@type&#39;};
+</span><span class="">  615: 
+</span><span class="">  616: 		# Normalise @type: the spec allows either a scalar or an array.
+</span><span class="">  617: 		my @types = ref($item_type) eq &#39;ARRAY&#39; ? @{$item_type} : ($item_type);
+</span><span class="">  618: 
+</span><span class="">  619: 		# Extract the human-readable label; skip items with none.
+</span><span class="">  620: 		my $label = _extract_label($item) or next;
+</span><span class="">  621: 
+</span><span class="">  622: 		# Index rdfs:Class items under their label and their @id short name.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  623: 		if (grep { $_ eq $RDF_CLASS } @types) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  624: 			$classes{$label} = $item;
+</span><span class="">  625: 
+</span><span class="">  626: 			# Secondary index by short URI fragment (e.g. &#39;MusicGroup&#39;).
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  627: 			if (my $id = $item-&gt;{&#39;@id&#39;}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  628: 				(my $short = $id) =~ s{.*/}{};
+</span><span class="">  629: 				$classes{$short} //= $item;
+</span><span class="">  630: 			}
+</span><span class="">  631: 		}
+</span><span class="">  632: 
+</span><span class="">  633: 		# Index rdf:Property items under their label and @id short name.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  634: 		if (grep { $_ eq $RDF_PROPERTY } @types) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  635: 			$props{$label} = $item;
 </span><span class="">  636: 
-</span><span class="">  637: 	return (\%classes, \%props);
-</span><span class="">  638: }
-</span><span class="">  639: 
-</span><span class="">  640: # ===========================================================================
-</span><span class="">  641: # END OF MODULE POD
-</span><span class="">  642: # ===========================================================================
-</span><span class="">  643: 
-</span><span class="">  644: =encoding utf-8
-</span><span class="">  645: 
-</span><span class="">  646: =head1 FILES
+</span><span class="">  637: 			# Secondary index by short URI fragment (e.g. &#39;startDate&#39;).
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  638: 			if (my $id = $item-&gt;{&#39;@id&#39;}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  639: 				(my $short = $id) =~ s{.*/}{};
+</span><span class="">  640: 				$props{$short} //= $item;
+</span><span class="">  641: 			}
+</span><span class="">  642: 		}
+</span><span class="">  643: 	}
+</span><span class="">  644: 
+</span><span class="">  645: 	return (\%classes, \%props);
+</span><span class="">  646: }
 </span><span class="">  647: 
-</span><span class="">  648: =head2 schemaorg_dynamic_vocabulary.jsonld
-</span><span class="">  649: 
-</span><span class="">  650: Cache file written to C&lt;$CACHEDIR&gt; (if set) or the system temporary directory
-</span><span class="">  651: (C&lt;File::Spec-E&lt;gt&gt;tmpdir()&gt;), unless overridden via C&lt;$config{cache_file}&gt;.
-</span><span class="">  652: Contains the downloaded Schema.org vocabulary in JSON-LD format.  Refreshed
-</span><span class="">  653: when older than C&lt;$config{cache_duration}&gt; seconds.
-</span><span class="">  654: 
-</span><span class="">  655: =head1 ERROR HANDLING
-</span><span class="">  656: 
-</span><span class="">  657: The module uses C&lt;carp&gt; rather than C&lt;die&gt; for recoverable failures:
-</span><span class="">  658: 
-</span><span class="">  659: =over 4
-</span><span class="">  660: 
-</span><span class="">  661: =item * Failed HTTP requests emit C&lt;carp&gt; and trigger the stale-cache fallback.
+</span><span class="">  648: # ===========================================================================
+</span><span class="">  649: # END OF MODULE POD
+</span><span class="">  650: # ===========================================================================
+</span><span class="">  651: 
+</span><span class="">  652: =encoding utf-8
+</span><span class="">  653: 
+</span><span class="">  654: =head1 FILES
+</span><span class="">  655: 
+</span><span class="">  656: =head2 schemaorg_dynamic_vocabulary.jsonld
+</span><span class="">  657: 
+</span><span class="">  658: Cache file written to C&lt;$CACHEDIR&gt; (if set) or the system temporary directory
+</span><span class="">  659: (C&lt;File::Spec-E&lt;gt&gt;tmpdir()&gt;), unless overridden via C&lt;$config{cache_file}&gt;.
+</span><span class="">  660: Contains the downloaded Schema.org vocabulary in JSON-LD format.  Refreshed
+</span><span class="">  661: when older than C&lt;$config{cache_duration}&gt; seconds.
 </span><span class="">  662: 
-</span><span class="">  663: =item * JSON parse errors emit C&lt;carp&gt; and return C&lt;{}&gt;.
+</span><span class="">  663: =head1 ERROR HANDLING
 </span><span class="">  664: 
-</span><span class="">  665: =item * File I/O errors emit C&lt;carp&gt;; the download path is attempted next.
+</span><span class="">  665: The module uses C&lt;carp&gt; rather than C&lt;die&gt; for recoverable failures:
 </span><span class="">  666: 
-</span><span class="">  667: =item * C&lt;croak&gt; is reserved for programmer errors (bad argument types).
+</span><span class="">  667: =over 4
 </span><span class="">  668: 
-</span><span class="">  669: =back
+</span><span class="">  669: =item * Failed HTTP requests emit C&lt;carp&gt; and trigger the stale-cache fallback.
 </span><span class="">  670: 
-</span><span class="">  671: =head1 BUGS
+</span><span class="">  671: =item * JSON parse errors emit C&lt;carp&gt; and return C&lt;{}&gt;.
 </span><span class="">  672: 
-</span><span class="">  673: =over 4
+</span><span class="">  673: =item * File I/O errors emit C&lt;carp&gt;; the download path is attempted next.
 </span><span class="">  674: 
-</span><span class="">  675: =item * Cache invalidation is time-based only; no checksum or version check.
+</span><span class="">  675: =item * C&lt;croak&gt; is reserved for programmer errors (bad argument types).
 </span><span class="">  676: 
 </span><span class="">  677: =back
 </span><span class="">  678: 
-</span><span class="">  679: =head1 SEE ALSO
+</span><span class="">  679: =head1 BUGS
 </span><span class="">  680: 
 </span><span class="">  681: =over 4
 </span><span class="">  682: 
-</span><span class="">  683: =item * L&lt;Test Dashboard|https://nigelhorne.github.io/Schema-Validator/coverage/&gt;
+</span><span class="">  683: =item * Cache invalidation is time-based only; no checksum or version check.
 </span><span class="">  684: 
 </span><span class="">  685: =back
 </span><span class="">  686: 
-</span><span class="">  687: =head1 REPOSITORY
+</span><span class="">  687: =head1 SEE ALSO
 </span><span class="">  688: 
-</span><span class="">  689: L&lt;https://github.com/nigelhorne/schema-validator&gt;
+</span><span class="">  689: =over 4
 </span><span class="">  690: 
-</span><span class="">  691: =head2 FORMAL SPECIFICATION
+</span><span class="">  691: =item * L&lt;Test Dashboard|https://nigelhorne.github.io/Schema-Validator/coverage/&gt;
 </span><span class="">  692: 
-</span><span class="">  693: =head3 is_valid_datetime
+</span><span class="">  693: =back
 </span><span class="">  694: 
-</span><span class="">  695:     Let CHAR denote the set of all Unicode code points and
-</span><span class="">  696:     DIGIT = { c : CHAR | c in {&#39;0&#39;..&#39;9&#39;} }.
-</span><span class="">  697:     Let seqN(S) = { s : seq S | #s = N }.
+</span><span class="">  695: =head1 REPOSITORY
+</span><span class="">  696: 
+</span><span class="">  697: L&lt;https://github.com/nigelhorne/schema-validator&gt;
 </span><span class="">  698: 
-</span><span class="">  699:     YEAR     &acirc;&#137;&#156;  seqN(4, DIGIT)
-</span><span class="">  700:     MONTH    &acirc;&#137;&#156;  seqN(2, DIGIT)
-</span><span class="">  701:     DAY      &acirc;&#137;&#156;  seqN(2, DIGIT)
-</span><span class="">  702:     HOUR     &acirc;&#137;&#156;  seqN(2, DIGIT)
-</span><span class="">  703:     MINUTE   &acirc;&#137;&#156;  seqN(2, DIGIT)
-</span><span class="">  704:     SECOND   &acirc;&#137;&#156;  seqN(2, DIGIT)
-</span><span class="">  705:     SEP      &acirc;&#137;&#156;  { &#39;T&#39;, &#39; &#39; }
+</span><span class="">  699: =head2 FORMAL SPECIFICATION
+</span><span class="">  700: 
+</span><span class="">  701: =head3 is_valid_datetime
+</span><span class="">  702: 
+</span><span class="">  703:     Let CHAR denote the set of all Unicode code points and
+</span><span class="">  704:     DIGIT = { c : CHAR | c in {&#39;0&#39;..&#39;9&#39;} }.
+</span><span class="">  705:     Let seqN(S) = { s : seq S | #s = N }.
 </span><span class="">  706: 
-</span><span class="">  707:     DATE     &acirc;&#137;&#156;  { d : seq CHAR | &acirc;&#136;&#131; y &acirc;&#136;&#136; YEAR; mo &acirc;&#136;&#136; MONTH; dy &acirc;&#136;&#136; DAY
-</span><span class="">  708:                     &acirc;&#128;&cent; d = y &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;-&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; mo &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;-&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; dy }
-</span><span class="">  709: 
-</span><span class="">  710:     HHMM     &acirc;&#137;&#156;  { t : seq CHAR | &acirc;&#136;&#131; h &acirc;&#136;&#136; HOUR; m &acirc;&#136;&#136; MINUTE
-</span><span class="">  711:                     &acirc;&#128;&cent; t = h &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;:&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; m }
-</span><span class="">  712: 
-</span><span class="">  713:     HHMMSS   &acirc;&#137;&#156;  { t : seq CHAR | &acirc;&#136;&#131; h &acirc;&#136;&#136; HOUR; m &acirc;&#136;&#136; MINUTE; s &acirc;&#136;&#136; SECOND
-</span><span class="">  714:                     &acirc;&#128;&cent; t = h &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;:&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; m &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;:&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; s }
-</span><span class="">  715: 
-</span><span class="">  716:     TIMEFRAG &acirc;&#137;&#156;  { tf : seq CHAR | &acirc;&#136;&#131; sep &acirc;&#136;&#136; SEP; hm &acirc;&#136;&#136; (HHMM &acirc;&#136;&ordf; HHMMSS)
-</span><span class="">  717:                     &acirc;&#128;&cent; tf = &acirc;&#159;&uml;sep&acirc;&#159;&copy; &acirc;&#140;&cent; hm }
-</span><span class="">  718: 
-</span><span class="">  719:     DATETIME &acirc;&#137;&#156;  DATE &acirc;&#136;&ordf; { dt : seq CHAR | &acirc;&#136;&#131; d &acirc;&#136;&#136; DATE; tf &acirc;&#136;&#136; TIMEFRAG
-</span><span class="">  720:                            &acirc;&#128;&cent; dt = d &acirc;&#140;&cent; tf }
-</span><span class="">  721: 
-</span><span class="">  722:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  723:      IsValidDatetime
-</span><span class="">  724:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  725:      str?    : seq CHAR
-</span><span class="">  726:      result! : B
-</span><span class="">  727:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  728:      result! &acirc;&#159;&ordm; str? &acirc;&#136;&#136; DATETIME
-</span><span class="">  729:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  730: 
-</span><span class="">  731: =head3 load_dynamic_library
-</span><span class="">  732: 
-</span><span class="">  733:     Let FILE, DUR, URL be the resolved config values.
-</span><span class="">  734:     Let now : N be the current UNIX epoch time.
-</span><span class="">  735:     Let mtime : PATH -&gt; N map a path to its last-modification time.
-</span><span class="">  736:     Let readable, writeable : PATH -&gt; B be filesystem predicates.
-</span><span class="">  737:     Let reachable : URL -&gt; B test HTTP reachability.
-</span><span class="">  738:     Let slurp : PATH -&gt; seq CHAR and spit : PATH x seq CHAR -&gt; 1.
-</span><span class="">  739:     Let fetch : URL x N -&gt; seq CHAR (second arg is timeout).
-</span><span class="">  740:     Let decode_json : seq CHAR -&gt; ITEM.
-</span><span class="">  741:     Let label : ITEM -&gt; (LABEL | {}) extract rdfs:label.
-</span><span class="">  742:     Let types : ITEM -&gt; P TYPE extract @type values.
-</span><span class="">  743: 
-</span><span class="">  744:     FRESH &acirc;&#137;&#156; ( -e(FILE) ) &acirc;&#136;&sect; ( (now - mtime(FILE)) &lt; DUR )
-</span><span class="">  745: 
-</span><span class="">  746:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  747:      LoadDynamicVocabulary
-</span><span class="">  748:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  749:      &Icirc;&#148;VocabularyStore
-</span><span class="">  750:      cache_file?     : PATH
-</span><span class="">  751:      cache_duration? : N
-</span><span class="">  752:      vocab_url?      : URL
-</span><span class="">  753:      ua_timeout?     : N
-</span><span class="">  754:      result!         : CLASS_LABEL &acirc;&#135;&cedil; ITEM
-</span><span class="">  755:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  756:      content : seq CHAR
-</span><span class="">  757: 
-</span><span class="">  758:      FRESH &acirc;&#136;&sect; readable(cache_file?)
-</span><span class="">  759:          &acirc;&#135;&#146; content = slurp(cache_file?)
-</span><span class="">  760: 
-</span><span class="">  761:      &Acirc;&not;FRESH &acirc;&#136;&sect; reachable(vocab_url?)
-</span><span class="">  762:          &acirc;&#135;&#146; content = fetch(vocab_url?, ua_timeout?)
-</span><span class="">  763:            &acirc;&#136;&sect; ( writeable(cache_file?) &acirc;&#135;&#146; spit(cache_file?, content) )
-</span><span class="">  764: 
-</span><span class="">  765:      &Acirc;&not;FRESH &acirc;&#136;&sect; &Acirc;&not;reachable(vocab_url?) &acirc;&#136;&sect; -e(cache_file?)
-</span><span class="">  766:          &acirc;&#135;&#146; content = slurp(cache_file?)
-</span><span class="">  767: 
-</span><span class="">  768:      graph &acirc;&#137;&#156; (decode_json content)[AT_GRAPH]
-</span><span class="">  769: 
-</span><span class="">  770:      dynamic_schema&#39; =
-</span><span class="">  771:          { item &acirc;&#136;&#136; graph | RDF_CLASS &acirc;&#136;&#136; types(item) &acirc;&#136;&sect; label(item) &acirc;&#137;&nbsp; &acirc;&#136;&#133;
-</span><span class="">  772:            &acirc;&#128;&cent; label(item) &acirc;&#134;&brvbar; item }
-</span><span class="">  773: 
-</span><span class="">  774:      dynamic_properties&#39; =
-</span><span class="">  775:          { item &acirc;&#136;&#136; graph | RDF_PROPERTY &acirc;&#136;&#136; types(item) &acirc;&#136;&sect; label(item) &acirc;&#137;&nbsp; &acirc;&#136;&#133;
-</span><span class="">  776:            &acirc;&#128;&cent; label(item) &acirc;&#134;&brvbar; item }
+</span><span class="">  707:     YEAR     &acirc;&#137;&#156;  seqN(4, DIGIT)
+</span><span class="">  708:     MONTH    &acirc;&#137;&#156;  seqN(2, DIGIT)
+</span><span class="">  709:     DAY      &acirc;&#137;&#156;  seqN(2, DIGIT)
+</span><span class="">  710:     HOUR     &acirc;&#137;&#156;  seqN(2, DIGIT)
+</span><span class="">  711:     MINUTE   &acirc;&#137;&#156;  seqN(2, DIGIT)
+</span><span class="">  712:     SECOND   &acirc;&#137;&#156;  seqN(2, DIGIT)
+</span><span class="">  713:     SEP      &acirc;&#137;&#156;  { &#39;T&#39;, &#39; &#39; }
+</span><span class="">  714: 
+</span><span class="">  715:     DATE     &acirc;&#137;&#156;  { d : seq CHAR | &acirc;&#136;&#131; y &acirc;&#136;&#136; YEAR; mo &acirc;&#136;&#136; MONTH; dy &acirc;&#136;&#136; DAY
+</span><span class="">  716:                     &acirc;&#128;&cent; d = y &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;-&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; mo &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;-&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; dy }
+</span><span class="">  717: 
+</span><span class="">  718:     HHMM     &acirc;&#137;&#156;  { t : seq CHAR | &acirc;&#136;&#131; h &acirc;&#136;&#136; HOUR; m &acirc;&#136;&#136; MINUTE
+</span><span class="">  719:                     &acirc;&#128;&cent; t = h &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;:&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; m }
+</span><span class="">  720: 
+</span><span class="">  721:     HHMMSS   &acirc;&#137;&#156;  { t : seq CHAR | &acirc;&#136;&#131; h &acirc;&#136;&#136; HOUR; m &acirc;&#136;&#136; MINUTE; s &acirc;&#136;&#136; SECOND
+</span><span class="">  722:                     &acirc;&#128;&cent; t = h &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;:&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; m &acirc;&#140;&cent; &acirc;&#159;&uml;&#39;:&#39;&acirc;&#159;&copy; &acirc;&#140;&cent; s }
+</span><span class="">  723: 
+</span><span class="">  724:     TIMEFRAG &acirc;&#137;&#156;  { tf : seq CHAR | &acirc;&#136;&#131; sep &acirc;&#136;&#136; SEP; hm &acirc;&#136;&#136; (HHMM &acirc;&#136;&ordf; HHMMSS)
+</span><span class="">  725:                     &acirc;&#128;&cent; tf = &acirc;&#159;&uml;sep&acirc;&#159;&copy; &acirc;&#140;&cent; hm }
+</span><span class="">  726: 
+</span><span class="">  727:     DATETIME &acirc;&#137;&#156;  DATE &acirc;&#136;&ordf; { dt : seq CHAR | &acirc;&#136;&#131; d &acirc;&#136;&#136; DATE; tf &acirc;&#136;&#136; TIMEFRAG
+</span><span class="">  728:                            &acirc;&#128;&cent; dt = d &acirc;&#140;&cent; tf }
+</span><span class="">  729: 
+</span><span class="">  730:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  731:      IsValidDatetime
+</span><span class="">  732:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  733:      str?    : seq CHAR
+</span><span class="">  734:      result! : B
+</span><span class="">  735:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  736:      result! &acirc;&#159;&ordm; str? &acirc;&#136;&#136; DATETIME
+</span><span class="">  737:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  738: 
+</span><span class="">  739: =head3 load_dynamic_library
+</span><span class="">  740: 
+</span><span class="">  741:     Let FILE, DUR, URL be the resolved config values.
+</span><span class="">  742:     Let now : N be the current UNIX epoch time.
+</span><span class="">  743:     Let mtime : PATH -&gt; N map a path to its last-modification time.
+</span><span class="">  744:     Let readable, writeable : PATH -&gt; B be filesystem predicates.
+</span><span class="">  745:     Let reachable : URL -&gt; B test HTTP reachability.
+</span><span class="">  746:     Let slurp : PATH -&gt; seq CHAR and spit : PATH x seq CHAR -&gt; 1.
+</span><span class="">  747:     Let fetch : URL x N -&gt; seq CHAR (second arg is timeout).
+</span><span class="">  748:     Let decode_json : seq CHAR -&gt; ITEM.
+</span><span class="">  749:     Let label : ITEM -&gt; (LABEL | {}) extract rdfs:label.
+</span><span class="">  750:     Let types : ITEM -&gt; P TYPE extract @type values.
+</span><span class="">  751: 
+</span><span class="">  752:     FRESH &acirc;&#137;&#156; ( -e(FILE) ) &acirc;&#136;&sect; ( (now - mtime(FILE)) &lt; DUR )
+</span><span class="">  753: 
+</span><span class="">  754:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  755:      LoadDynamicVocabulary
+</span><span class="">  756:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  757:      &Icirc;&#148;VocabularyStore
+</span><span class="">  758:      cache_file?     : PATH
+</span><span class="">  759:      cache_duration? : N
+</span><span class="">  760:      vocab_url?      : URL
+</span><span class="">  761:      ua_timeout?     : N
+</span><span class="">  762:      result!         : CLASS_LABEL &acirc;&#135;&cedil; ITEM
+</span><span class="">  763:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  764:      content : seq CHAR
+</span><span class="">  765: 
+</span><span class="">  766:      FRESH &acirc;&#136;&sect; readable(cache_file?)
+</span><span class="">  767:          &acirc;&#135;&#146; content = slurp(cache_file?)
+</span><span class="">  768: 
+</span><span class="">  769:      &Acirc;&not;FRESH &acirc;&#136;&sect; reachable(vocab_url?)
+</span><span class="">  770:          &acirc;&#135;&#146; content = fetch(vocab_url?, ua_timeout?)
+</span><span class="">  771:            &acirc;&#136;&sect; ( writeable(cache_file?) &acirc;&#135;&#146; spit(cache_file?, content) )
+</span><span class="">  772: 
+</span><span class="">  773:      &Acirc;&not;FRESH &acirc;&#136;&sect; &Acirc;&not;reachable(vocab_url?) &acirc;&#136;&sect; -e(cache_file?)
+</span><span class="">  774:          &acirc;&#135;&#146; content = slurp(cache_file?)
+</span><span class="">  775: 
+</span><span class="">  776:      graph &acirc;&#137;&#156; (decode_json content)[AT_GRAPH]
 </span><span class="">  777: 
-</span><span class="">  778:      result! = dynamic_schema&#39;
-</span><span class="">  779:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  780: 
-</span><span class="">  781: =head1 AUTHOR
-</span><span class="">  782: 
-</span><span class="">  783: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
-</span><span class="">  784: 
-</span><span class="">  785: =head1 LICENCE AND COPYRIGHT
-</span><span class="">  786: 
-</span><span class="">  787: Copyright 2025-2026 Nigel Horne.
+</span><span class="">  778:      dynamic_schema&#39; =
+</span><span class="">  779:          { item &acirc;&#136;&#136; graph | RDF_CLASS &acirc;&#136;&#136; types(item) &acirc;&#136;&sect; label(item) &acirc;&#137;&nbsp; &acirc;&#136;&#133;
+</span><span class="">  780:            &acirc;&#128;&cent; label(item) &acirc;&#134;&brvbar; item }
+</span><span class="">  781: 
+</span><span class="">  782:      dynamic_properties&#39; =
+</span><span class="">  783:          { item &acirc;&#136;&#136; graph | RDF_PROPERTY &acirc;&#136;&#136; types(item) &acirc;&#136;&sect; label(item) &acirc;&#137;&nbsp; &acirc;&#136;&#133;
+</span><span class="">  784:            &acirc;&#128;&cent; label(item) &acirc;&#134;&brvbar; item }
+</span><span class="">  785: 
+</span><span class="">  786:      result! = dynamic_schema&#39;
+</span><span class="">  787:     &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
 </span><span class="">  788: 
-</span><span class="">  789: Usage is subject to the GPL2 licence terms.
-</span><span class="">  790: If you use it,
-</span><span class="">  791: please let me know.
+</span><span class="">  789: =head1 AUTHOR
+</span><span class="">  790: 
+</span><span class="">  791: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
 </span><span class="">  792: 
-</span><span class="">  793: =cut
+</span><span class="">  793: =head1 LICENCE AND COPYRIGHT
 </span><span class="">  794: 
-</span><span class="">  795: 1;
+</span><span class="">  795: Copyright 2025-2026 Nigel Horne.
+</span><span class="">  796: 
+</span><span class="">  797: Usage is subject to the GPL2 licence terms.
+</span><span class="">  798: If you use it,
+</span><span class="">  799: please let me know.
+</span><span class="">  800: 
+</span><span class="">  801: =cut
+</span><span class="">  802: 
+</span><span class="">  803: 1;
 </span></pre>
 
 <script>
