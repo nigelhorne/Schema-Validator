@@ -651,6 +651,43 @@ subtest 'load_dynamic_vocabulary -- never throws on failure (POD RETURNS)' => su
 	diag 'No exception propagated from failure path' if $ENV{TEST_VERBOSE};
 };
 
+subtest 'load_dynamic_vocabulary -- transport exception returns empty hashref (POD RETURNS)' => sub {
+	# POD RETURNS: "Returns an empty hashref {} on all failure paths
+	# (network unreachable, no cache, JSON parse error).  Never throws."
+	# A transport-level exception raised by LWP must not escape either.
+
+	my $g = mock_scoped(
+		'LWP::UserAgent::new' => sub { bless {}, 'LWP::UserAgent' },
+		'LWP::UserAgent::get' => sub {
+			die "Can't connect to schema.invalid:443 (Connection refused)\n";
+		},
+	);
+
+	my $result;
+	my @warnings;
+
+	local $SIG{__WARN__} = sub { push @warnings, $_[0] };
+
+	my $completed = eval {
+		$result = load_dynamic_vocabulary(
+			cache_file     => '/no/such/path/transport_$$.jsonld',
+			cache_duration => $STALE_DURATION,
+			vocab_url      => $FAKE_URL,
+		);
+		1;
+	};
+
+	ok($completed, 'a transport-level exception does not escape the call');
+	is($@, '', 'no exception is left in $@');
+	returns_ok($result, { type => 'hashref' }, 'transport failure: return type is hashref');
+	is(scalar keys %{ $result // {} }, 0, 'transport failure: returned hashref is empty');
+
+	my $warned = grep { /fetch failed|vocabulary content/i } @warnings;
+	ok($warned, 'transport failure: a carp warning is emitted');
+
+	diag "Warnings: " . join('; ', @warnings) if $ENV{TEST_VERBOSE};
+};
+
 subtest 'load_dynamic_vocabulary -- malformed JSON returns empty hashref (POD RETURNS)' => sub {
 	# POD: "JSON parse errors emit carp and return {}."
 

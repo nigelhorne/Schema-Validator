@@ -413,7 +413,15 @@ sub load_dynamic_vocabulary {
 
 	# If no usable content yet, try to download the vocabulary.
 	unless (defined $content) {
-		$content = _fetch_url($vocab_url, $ua_timeout);
+		# A transport-level failure can escape LWP as an exception (a bad
+		# URL, a connection reset, a TLS error).  The POD promises this
+		# function never throws, so treat that as a failed download and
+		# fall through to the stale cache or the empty result.
+		$content = eval { _fetch_url($vocab_url, $ua_timeout) };
+		if ($@) {
+			carp "load_dynamic_vocabulary: fetch failed: $@";
+			$content = undef;
+		}
 
 		if (defined $content) {
 			# Persist the download to the cache (best-effort; warn, do not die).
